@@ -283,6 +283,7 @@ button { font-family: inherit; }
 .info-value.loss { color: #f87171; }
 .info-value.up   { color: #4ade80; }
 .info-value.down { color: #60a5fa; }
+.info-value.muted { color: #94a3b8; }
 .info-footer {
   border-top: 1px solid #1e293b;
   padding-top: 8px;

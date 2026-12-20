@@ -49,12 +49,13 @@ bun run index.ts --strategy simulation --slot-offset 2 --rounds 10
 
 ### Included Strategies
 
-The repository ships with two strategies, both designed for simulation only. They are heavily commented and serve as the best starting point for understanding how the engine API works. Read through the source code carefully before writing your own.
+The repository ships with three strategies, all designed for simulation only. They are heavily commented and serve as the best starting point for understanding how the engine API works. Read through the source code carefully before writing your own.
 
 | Strategy | `--strategy` flag | File | Description |
 |----------|-------------------|------|-------------|
 | Simulation | `simulation` | `engine/strategy/simulation.ts` | Minimal example. Places a buy at 0.49 immediately, sells at 0.70 on fill, and emergency sells if the sell hasn't filled 30 seconds before market close. Demonstrates `postOrders`, callback chaining, `expireAtMs`, `emergencySells`, and the cleanup return pattern for clearing timers on destroy. |
 | Late Entry | `late-entry` | `engine/strategy/late-entry.ts` | Event-driven strategy that waits for indicator conditions (ATR, gap safety, divergence, peak gap ratio) before entering late in the market window. Demonstrates `ctx.hold()`, `setInterval`-based market ticking, indicator computation, stop-loss logic, and emergency exits. |
+| Trend Pair | `trend-pair` | `engine/strategy/trend-pair.ts` | Waits 30 seconds after the 5-minute market opens, then enters only if the currently more expensive side is trading in the `0.60-0.80` range and has a confirmed 30-second upward trend. On fill it places a take-profit sell `+0.05` higher; if a short-window reversal appears, it cancels that sell and buys the other side only when the combined pair cost stays below `1.00`. Includes extra safety filters for liquidity, spread, ticker divergence, flat-price avoidance, and minimum remaining time. |
 
 ```bash
 # Run the simulation strategy for 10 rounds
@@ -62,6 +63,9 @@ bun run index.ts --strategy simulation --rounds 10
 
 # Run the late-entry strategy for 5 rounds
 bun run index.ts --strategy late-entry --rounds 5
+
+# Run the trend-pair strategy for 10 rounds
+bun run index.ts --strategy trend-pair --rounds 10 --always-log
 ```
 
 ---

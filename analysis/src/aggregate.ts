@@ -42,7 +42,6 @@ function rangeFromRuns(runs: ParsedRun[]): { from: number; to: number } {
   let from = Infinity;
   let to = -Infinity;
   for (const r of runs) {
-    if (!r.resolution) continue;
     if (r.startTime < from) from = r.startTime;
     if (r.startTime > to) to = r.startTime;
   }
@@ -85,7 +84,6 @@ export function binMarketRuns(
   const hintByKey = new Map<string, number>();
 
   for (const r of runs) {
-    if (!r.resolution) continue;
     const k = binKeyFor(r.startTime, rate, tz);
     let arr = groups.get(k);
     if (!arr) groups.set(k, (arr = []));
@@ -100,9 +98,15 @@ export function binMarketRuns(
     const list = groups.get(key) ?? [];
     let up = 0;
     let down = 0;
+    let incomplete = 0;
     for (const r of list) {
-      if (r.resolution!.direction === "UP") up++;
-      else down++;
+      if (!r.resolution) {
+        incomplete++;
+      } else if (r.resolution.direction === "UP") {
+        up++;
+      } else {
+        down++;
+      }
     }
     const hint = hintByKey.get(key) ?? from;
     const { startMs, endMs } = binBoundsForKey(key, rate, tz, hint);
@@ -111,7 +115,7 @@ export function binMarketRuns(
       label: labelFor(key, rate),
       startMs,
       endMs,
-      data: { up, down, runs: list },
+      data: { up, down, incomplete, runs: list },
     };
   });
 }

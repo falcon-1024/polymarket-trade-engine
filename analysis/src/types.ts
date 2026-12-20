@@ -36,6 +36,7 @@ export type Bin<T> = {
 export type MarketBinData = {
   up: number;
   down: number;
+  incomplete: number;
   runs: ParsedRun[];
 };
 

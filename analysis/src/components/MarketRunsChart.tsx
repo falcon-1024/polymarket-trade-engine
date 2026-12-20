@@ -28,18 +28,18 @@ export function MarketRunsChart({ runs, rate, onRateChange }: Props) {
   const aggregate = useMemo(() => {
     let up = 0;
     let down = 0;
+    let incomplete = 0;
     let from = Infinity;
     let to = -Infinity;
     for (const r of runs) {
-      if (!r.resolution) continue;
-      if (r.resolution.direction === "UP") up++;
+      if (!r.resolution) incomplete++;
+      else if (r.resolution.direction === "UP") up++;
       else down++;
       if (r.startTime < from) from = r.startTime;
       if (r.startTime > to) to = r.startTime;
     }
-    const incomplete = runs.filter((r) => !r.resolution).length;
     return {
-      total: up + down,
+      total: up + down + incomplete,
       up,
       down,
       incomplete,
@@ -117,9 +117,10 @@ export function MarketRunsChart({ runs, rate, onRateChange }: Props) {
 
   const display = hoverBin
     ? {
-        total: hoverBin.data.up + hoverBin.data.down,
+        total: hoverBin.data.up + hoverBin.data.down + hoverBin.data.incomplete,
         up: hoverBin.data.up,
         down: hoverBin.data.down,
+        incomplete: hoverBin.data.incomplete,
         from: hoverBin.startMs,
         to: hoverBin.endMs - 1,
         scoped: true as const,
@@ -130,6 +131,11 @@ export function MarketRunsChart({ runs, rate, onRateChange }: Props) {
     { label: "Total Runs", value: display.total },
     { label: "Total Up", value: display.up, badgeClass: "up" },
     { label: "Total Down", value: display.down, badgeClass: "down" },
+    {
+      label: "Incomplete",
+      value: display.incomplete,
+      badgeClass: "muted",
+    },
   ];
 
   return (

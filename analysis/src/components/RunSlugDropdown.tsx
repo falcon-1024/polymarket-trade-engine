@@ -21,7 +21,6 @@ function slugUnixSec(run: ParsedRun): number {
 export function RunSlugDropdown({ runs, value, onChange }: Props) {
   const { tz } = useSettings();
   const sorted = runs
-    .filter((r) => r.resolution)
     .map((r) => ({ run: r, ts: slugUnixSec(r) }))
     .sort((a, b) => b.ts - a.ts);
 
@@ -33,10 +32,17 @@ export function RunSlugDropdown({ runs, value, onChange }: Props) {
     >
       <option value="">Select Strategy Run…</option>
       {sorted.map(({ run: r, ts }) => {
-        const tag = r.outcome === "win" ? "WIN" : r.outcome === "loss" ? "LOSS" : "—";
+        const tag = r.outcome === "win"
+          ? "WIN"
+          : r.outcome === "loss"
+            ? "LOSS"
+            : r.outcome === "skip"
+              ? "SKIP"
+              : "INCOMPLETE";
+        const pnlLabel = r.resolution ? ` ${fmtPnl(r.resolution.pnl)}` : "";
         return (
           <option key={r.filename} value={r.filename}>
-            {formatDateTime(ts * 1000, tz)} — {tag} {fmtPnl(r.resolution!.pnl)}
+            {formatDateTime(ts * 1000, tz)} — {tag}{pnlLabel}
             {r.strategy ? ` · ${r.strategy}` : ""}
           </option>
         );
